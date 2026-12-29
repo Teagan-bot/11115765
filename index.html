@@ -1,0 +1,58 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A Birthday Adventure</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;700&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"></head><body>
+<div id="loader" role="status"><div><img src="images/gifs/Set.gif" alt=""></div><p>Packing your birthday surprise...</p><i></i></div>
+<noscript><style>#loader{display:none}</style></noscript>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div id="music"><button id="play" aria-label="Play music">🎵 Play</button><input id="vol" type="range" min="0" max="1" step=".05" value=".5" aria-label="Volume"></div>
+<!-- REPLACE MUSIC: add audio/music.mp3 -->
+<audio id="song" loop preload="auto" autoplay><source src="audio/music.mp3"><source src="audio/music.wav"></audio>
+
+<!-- REPLACE HERO: add images/hero.jpg -->
+<section id="home" class="full scene">
+ <h1>An adventure is about to begin...</h1><p>Today is all about celebrating YOU! 💚</p>
+ <button id="open" class="btn">Open your birthday surprise ✨</button>
+ <a class="hint" href="#party">Scroll down to explore ↓</a>
+ <div class="Explorer gif" data-gif="happy Explorer"></div>
+ <span class="fly gif" data-gif="butterfly">🦋</span><span class="fly two gif" data-gif="butterfly">🦋</span>
+</section>
+
+<main>
+<section id="party">
+ <h2 class="big">Happy Birthday!</h2><p class="sub">To Dora the Immortal Explorer, still exploring after all these centuries.</p>
+ <div class="row"><span class="gif float" data-gif="balloons">🎈</span><span class="gif float" data-gif="cake">🎂</span><span class="gif float" data-gif="characters"></span><span class="gif float" data-gif="Confetti"></span></div>
+ <div class="letter reveal">
+ <p>Happy birthday!</p>
+ <p>I hope this year is good to you, with good health, more trips and plenty of new trails. When things get tough, I hope you remember how far you've already come.</p>
+ <p>Enjoy your day. You deserve it.</p></div>
+
+
+<section id="wish">
+ <h2>Before we continue, there's something special you need to do...</h2><p>Close your eyes, take a deep breath, and make a wish. 💫</p>
+ <div class="stage"><span class="gif side" data-gif="balloon Explorer"></span><div id="cake"></div><span class="gif side float" data-gif="balloons">🎈</span></div>
+ <p id="status" role="status" aria-live="polite"></p>
+ <button id="make" class="btn">Make a wish 💗</button>
+ <div id="blowbox" hidden><button id="blow" class="btn">Blow out the candles 💨</button> <button id="mic" class="btn alt">🎤 Use my microphone</button></div>
+ <div id="secret" class="letter" hidden><h3>Your wish is now between you and the universe. ✨</h3>
+ <p>May all the wishes you made today find their way to you.</p><p>May this year bring you closer to your dreams, fill your days with happiness, and take you to places you've always wanted to explore.</p><p>Here's to more adventures, more beautiful memories, and more reasons to smile.</p><p><b>HAPPY BIRTHDAY! 💗</b></p>
+ <button id="next" class="btn">Continue the adventure</button></div>
+ <p><button id="reset" class="btn alt small">↺ Relight candles</button></p>
+</section>
+
+<section id="gallery"><h2>Trail of adventures</h2><span class="fly gif" data-gif="butterfly">🦋</span><div id="photos"></div></section>
+<section id="gallery"><h2>Gallery</h2><p id="empty">Your photos and videos will appear here.</p><div id="media"></div></section>
+<section id="quotes" class="scene"><blockquote id="quote" aria-live="polite"></blockquote><button id="prevq" class="btn alt small">Previous</button> <button id="nextq" class="btn alt small">Next quote</button></section>
+<section id="finale" class="full">
+ <h2>Another year, another adventure.</h2>
+ <p class="reveal">May you never run out of places to explore, dreams to chase, mountains to climb, and reasons to be happy.</p>
+ <h3 class="reveal">Keep exploring.<br>Keep dreaming.<br>Keep shining.</h3>
+ <h2 class="big reveal">Happy Birthday! 💚</h2>
+ <div class="row"><div class="Explorer gif" data-gif="excited Explorer"></div><span class="gif float" data-gif="hearts"></span><span class="gif float" data-gif="balloons"></span><span class="gif float" data-gif="confetti">🎊</span></div>
+ <button id="replay" class="btn">Replay your birthday surprise</button>
+</section>
+</main>
+<a id="top" href="#home" aria-label="Back to top" hidden>↑</a>
+<dialog id="box"><img alt=""><p></p><button id="lp">‹ Previous</button><button id="lx">Close</button><button id="ln">Next ›</button></dialog>
+<dialog id="view"><img alt="Album photo"><br><form method="dialog"><button>Close</button></form></dialog>
+<script src="script.js"></script></body></html>
