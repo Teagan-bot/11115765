@@ -1,465 +1,93 @@
-
-document.addEventListener("DOMContentLoaded", () => {
-  const $ = (selector) => document.querySelector(selector);
-
-  // ELEMENTS
-  const loader = $("#loader");
-  const song = $("#song");
-  const cake = $("#cake");
-  const status = $("#status");
-  const blowbox = $("#blowbox");
-  const secret = $("#secret");
-
-  // HIDE LOADER
-  window.addEventListener("load", () => {
-    setTimeout(() => loader?.classList.add("done"), 700);
-  });
-
-  // GIF LOADER
-  document.querySelectorAll("[data-gif]").forEach((element) => {
-    const image = new Image();
-    image.alt = "";
-    image.onload = () => element.replaceChildren(image);
-    image.onerror = () => {
-      console.warn("GIF not found:", element.dataset.gif);
-    };
-    image.src = `images/gifs/${element.dataset.gif}.gif`;
-  });
-
-  // MUSIC CONTROLS
-  const playButton = $("#play");
-  const volume = $("#vol");
-
-  if (song && volume) {
-    song.volume = Number(volume.value);
-
-    volume.addEventListener("input", () => {
-      song.volume = Number(volume.value);
-    });
-  }
-
-  async function toggleMusic() {
-    if (!song || !playButton) return;
-
-    if (song.paused) {
-      try {
-        await song.play();
-        playButton.textContent = "⏸ Pause";
-      } catch (error) {
-        playButton.textContent = "🎵 Play";
-        status.textContent = "Tap Play again to start the music.";
-      }
-    } else {
-      song.pause();
-      playButton.textContent = "🎵 Play";
-    }
-  }
-
-  playButton?.addEventListener("click", toggleMusic);
-
-  song?.addEventListener("play", () => {
-    if (playButton) playButton.textContent = "⏸ Pause";
-  });
-
-  song?.addEventListener("pause", () => {
-    if (playButton) playButton.textContent = "🎵 Play";
-  });
-
-  // NAVIGATION
-  $("#open")?.addEventListener("click", () => {
-    $("#party")?.scrollIntoView({ behavior: "smooth" });
-    if (song?.paused) toggleMusic();
-  });
-
-  $("#next")?.addEventListener("click", () => {
-    $("#gallery")?.scrollIntoView({ behavior: "smooth" });
-  });
-
-  $("#replay")?.addEventListener("click", () => {
-    resetWish();
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  });
-
-  // BACK TO TOP BUTTON
-  const topButton = $("#top");
-
-  window.addEventListener("scroll", () => {
-    if (topButton) {
-      topButton.hidden = window.scrollY < 450;
-    }
-  });
-
-  // REVEAL ELEMENTS WHEN SCROLLING
-  const revealElements = document.querySelectorAll(".reveal");
-
-  if ("IntersectionObserver" in window) {
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("visible");
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.12 });
-
-    revealElements.forEach((element) => observer.observe(element));
-  } else {
-    revealElements.forEach((element) => element.classList.add("visible"));
-  }
-
-  // PHOTO GALLERY: 1.jpg TO 17.jpg
-  const photoContainer = $("#photos");
-  const photoDialog = $("#box");
-  const dialogImage = $("#box img");
-  const dialogCaption = $("#box p");
-
-  const photoFiles = Array.from(
-    { length: 17 },
-    (_, index) => `${index + 1}.jpg`
-  );
-
-  let currentPhoto = 0;
-
-  photoFiles.forEach((file, index) => {
-    const button = document.createElement("button");
-    const image = document.createElement("img");
-
-    image.src = file;
-    image.alt = `Birthday memory ${index + 1}`;
-    image.loading = "lazy";
-
-    image.addEventListener("error", () => {
-      button.remove();
-      console.warn("Photo not found:", file);
-    });
-
-    button.appendChild(image);
-
-    button.addEventListener("click", () => {
-      currentPhoto = index;
-      showPhoto(currentPhoto);
-
-      if (typeof photoDialog.showModal === "function") {
-        photoDialog.showModal();
-      }
-    });
-
-    photoContainer?.appendChild(button);
-  });
-
-  function showPhoto(index) {
-    if (!dialogImage || !dialogCaption) return;
-
-    currentPhoto = (index + photoFiles.length) % photoFiles.length;
-    dialogImage.src = photoFiles[currentPhoto];
-    dialogCaption.textContent =
-      `Birthday memory ${currentPhoto + 1} of ${photoFiles.length}`;
-  }
-
-  $("#prevq")?.addEventListener("click", () => {});
-  $("#lp")?.addEventListener("click", () => {
-    showPhoto(currentPhoto - 1);
-  });
-
-  $("#ln")?.addEventListener("click", () => {
-    showPhoto(currentPhoto + 1);
-  });
-
-  $("#lx")?.addEventListener("click", () => {
-    photoDialog?.close();
-  });
-
-  photoDialog?.addEventListener("click", (event) => {
-    if (event.target === photoDialog) {
-      photoDialog.close();
-    }
-  });
-
-  // VIDEO GALLERY: 18.mp4 TO 30.mp4
-  const mediaContainer = $("#media");
-  const emptyMessage = $("#empty");
-  let loadedVideos = 0;
-
-  for (let number = 18; number <= 30; number++) {
-    const video = document.createElement("video");
-
-    video.src = `${number}.mp4`;
-    video.controls = true;
-    video.playsInline = true;
-    video.preload = "metadata";
-    video.setAttribute("aria-label", `Birthday video ${number}`);
-
-    video.addEventListener("loadedmetadata", () => {
-      loadedVideos++;
-      if (emptyMessage) emptyMessage.hidden = true;
-    });
-
-    video.addEventListener("error", () => {
-      video.remove();
-      console.warn("Video not found or cannot be loaded:", `${number}.mp4`);
-    });
-
-    // Pause background music while a video plays.
-    let musicWasPlaying = false;
-
-    video.addEventListener("play", () => {
-      if (song && !song.paused) {
-        musicWasPlaying = true;
-        song.pause();
-      }
-    });
-
-    video.addEventListener("pause", resumeMusic);
-    video.addEventListener("ended", resumeMusic);
-
-    function resumeMusic() {
-      if (musicWasPlaying && song) {
-        musicWasPlaying = false;
-        song.play().catch(() => {});
-      }
-    }
-
-    mediaContainer?.appendChild(video);
-  }
-
-  // WISH AND BIRTHDAY CAKE
-  function buildCake() {
-    if (!cake) return;
-
-    cake.innerHTML = `
-      <div class="cake-base"></div>
-      <div class="candle"><span class="flame"></span></div>
-      <div class="candle"><span class="flame"></span></div>
-      <div class="candle"><span class="flame"></span></div>
-    `;
-
-    cake.classList.remove("blown");
-  }
-
-  buildCake();
-
-  $("#make")?.addEventListener("click", () => {
-    status.textContent = "Your wish is ready! Now blow out the candles. 💗";
-    blowbox.hidden = false;
-    $("#make").hidden = true;
-  });
-
-  function blowCandles() {
-    if (!cake || cake.classList.contains("blown")) return;
-
-    cake.classList.add("blown");
-    status.textContent = "You did it! Your wish is on its way! ✨";
-
-    blowbox.hidden = true;
-    secret.hidden = false;
-
-    celebrate();
-  }
-
-  $("#blow")?.addEventListener("click", blowCandles);
-
-  // MICROPHONE BLOW DETECTION
-  $("#mic")?.addEventListener("click", async () => {
-    if (!navigator.mediaDevices?.getUserMedia) {
-      status.textContent =
-        "Microphone access is unavailable. Please use the Blow out the candles button.";
-      return;
-    }
-
-    let stream;
-
-    try {
-      status.textContent = "Allow microphone access, then blow into your microphone. 🎤";
-
-      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-
-      const AudioContextClass =
-        window.AudioContext || window.webkitAudioContext;
-
-      if (!AudioContextClass) {
-        throw new Error("Audio analysis is not supported.");
-      }
-
-      const audioContext = new AudioContextClass();
-      const analyser = audioContext.createAnalyser();
-      const source = audioContext.createMediaStreamSource(stream);
-
-      analyser.fftSize = 512;
-      source.connect(analyser);
-
-      const data = new Uint8Array(analyser.fftSize);
-      let loudCount = 0;
-      let finished = false;
-
-      const startTime = Date.now();
-
-      function listenForBlow() {
-        if (finished) return;
-
-        analyser.getByteTimeDomainData(data);
-
-        let sum = 0;
-
-        for (let i = 0; i < data.length; i++) {
-          const value = (data[i] - 128) / 128;
-          sum += value * value;
-        }
-
-        const volumeLevel = Math.sqrt(sum / data.length);
-
-        if (volumeLevel > 0.12) {
-          loudCount++;
-        } else {
-          loudCount = Math.max(0, loudCount - 1);
-        }
-
-        if (loudCount >= 5) {
-          finished = true;
-          stream.getTracks().forEach(track => track.stop());
-          audioContext.close();
-          blowCandles();
-          return;
-        }
-
-        if (Date.now() - startTime > 12000) {
-          finished = true;
-          stream.getTracks().forEach(track => track.stop());
-          audioContext.close();
-          status.textContent =
-            "Didn't detect a blow? You can press the candle button instead.";
-          return;
-        }
-
-        requestAnimationFrame(listenForBlow);
-      }
-
-      listenForBlow();
-
-    } catch (error) {
-      if (stream) {
-        stream.getTracks().forEach(track => track.stop());
-      }
-
-      console.error(error);
-      status.textContent =
-        "Microphone unavailable. Please use the Blow out the candles button.";
-    }
-  });
-
-  function resetWish() {
-    buildCake();
-
-    if (status) status.textContent = "";
-    if (blowbox) blowbox.hidden = true;
-    if (secret) secret.hidden = true;
-
-    const makeButton = $("#make");
-    if (makeButton) makeButton.hidden = false;
-  }
-
-  $("#reset")?.addEventListener("click", resetWish);
-
-  // QUOTES
-  const quotes = [
-    "The world is full of beautiful places waiting for you to explore.",
-    "Never stop dreaming, discovering, and believing in yourself.",
-    "Every new year is another chapter in your adventure.",
-    "May your journey always be filled with happiness and wonderful memories.",
-    "Keep exploring. Your best adventures are still ahead."
-  ];
-
-  let quoteIndex = 0;
-  const quoteElement = $("#quote");
-
-  function showQuote() {
-    if (quoteElement) {
-      quoteElement.textContent = `“${quotes[quoteIndex]}”`;
-    }
-  }
-
-  $("#prevq")?.addEventListener("click", () => {
-    quoteIndex = (quoteIndex - 1 + quotes.length) % quotes.length;
-    showQuote();
-  });
-
-  $("#nextq")?.addEventListener("click", () => {
-    quoteIndex = (quoteIndex + 1) % quotes.length;
-    showQuote();
-  });
-
-  showQuote();
-
-  // CONFETTI CELEBRATION
-  const canvas = $("#fx");
-  const context = canvas?.getContext("2d");
-  let particles = [];
-  let animationFrame = null;
-
-  function resizeCanvas() {
-    if (!canvas) return;
-
-    canvas.width = window.innerWidth * devicePixelRatio;
-    canvas.height = window.innerHeight * devicePixelRatio;
-
-    context?.setTransform(
-      devicePixelRatio, 0, 0,
-      devicePixelRatio, 0, 0
-    );
-  }
-
-  window.addEventListener("resize", resizeCanvas);
-  resizeCanvas();
-
-  function celebrate() {
-    if (!canvas || !context) return;
-
-    const width = window.innerWidth;
-    const height = window.innerHeight;
-
-    particles = Array.from({ length: 120 }, () => ({
-      x: Math.random() * width,
-      y: -20 - Math.random() * height * 0.4,
-      size: 4 + Math.random() * 7,
-      speed: 2 + Math.random() * 4,
-      drift: (Math.random() - 0.5) * 3,
-      rotation: Math.random() * 360,
-      rotationSpeed: (Math.random() - 0.5) * 8,
-      hue: Math.floor(Math.random() * 360)
-    }));
-
-    if (animationFrame) cancelAnimationFrame(animationFrame);
-
-    function draw() {
-      context.clearRect(0, 0, width, height);
-
-      particles.forEach((particle) => {
-        particle.x += particle.drift;
-        particle.y += particle.speed;
-        particle.rotation += particle.rotationSpeed;
-
-        context.save();
-        context.translate(particle.x, particle.y);
-        context.rotate(particle.rotation * Math.PI / 180);
-        context.fillStyle = `hsl(${particle.hue}, 75%, 65%)`;
-        context.fillRect(
-          -particle.size / 2,
-          -particle.size / 2,
-          particle.size,
-          particle.size * 1.5
-        );
-        context.restore();
-      });
-
-      particles = particles.filter(particle => particle.y < height + 30);
-
-      if (particles.length > 0) {
-        animationFrame = requestAnimationFrame(draw);
-      } else {
-        context.clearRect(0, 0, width, height);
-        animationFrame = null;
-      }
-    }
-
-    draw();
-  }
-});
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+
+/* BEARS (drawn in SVG) */
+$$('.bear').forEach(b=>b.innerHTML=`<svg viewBox="0 0 130 150" role="img" aria-label="Hiking bear"><rect x="18" y="68" width="35" height="55" rx="14" fill="#2e8b5a" stroke="#D4AF37" stroke-width="3"/><g fill="#a9714b"><circle cx="42" cy="22" r="14"/><circle cx="90" cy="22" r="14"/><circle cx="66" cy="45" r="34"/><ellipse cx="66" cy="102" rx="31" ry="34"/><ellipse cx="50" cy="137" rx="15" ry="10"/><ellipse cx="84" cy="137" rx="15" ry="10"/><rect class="arm" x="86" y="78" width="36" height="16" rx="8"/></g><ellipse cx="66" cy="56" rx="17" ry="12" fill="#f1d5b5"/><path d="M45 75L55 122" stroke="#1B6545" stroke-width="8"/><g fill="#24150d"><circle cx="54" cy="40" r="4"/><circle cx="78" cy="40" r="4"/><ellipse cx="66" cy="51" rx="6" ry="4"/></g><path d="M58 60q8 7 16 0" fill="none" stroke="#24150d" stroke-width="2"/></svg>`);
+
+/* REPLACE GIFS: drop images/gifs/<name>.gif and it replaces the built-in art.
+   Names: hiking-bear butterfly balloons cake characters flowers teddy-cake bear-goodbye hearts stars confetti */
+$$('[data-gif]').forEach(el=>{const i=new Image();i.alt='';i.onload=()=>el.replaceChildren(i);i.src=`images/gifs/${el.dataset.gif}.gif`});
+
+/* CAKE */
+const xs=[150,180,210,240,270];
+$('#cake').innerHTML=`<svg viewBox="0 0 420 390" role="img" aria-label="Pink strawberry birthday cake">
+<ellipse cx="210" cy="355" rx="190" ry="24" fill="#D4AF37"/><ellipse cx="210" cy="349" rx="175" ry="18" fill="#FFFDF5"/>
+<rect x="65" y="235" width="290" height="112" rx="22" fill="#f5a9bc"/><rect x="110" y="150" width="200" height="95" rx="18" fill="#f9bfce"/>
+${[[110,150,200],[65,235,290]].map(([x,y,w])=>Array.from({length:w/25|0},(_,i)=>`<circle cx="${x+17+i*25}" cy="${y+5}" r="${14+i%2*4}" fill="#fffaf2"/>`).join('')).join('')}
+${Array.from({length:17},(_,i)=>`<circle cx="${77+i*16.6}" cy="338" r="6" fill="#EACB79" stroke="#b8901f"/>`).join('')}
+${Array.from({length:40},(_,i)=>`<rect x="${80+i*67%260}" y="${265+i*29%55}" width="9" height="3" rx="1.5" fill="${i%2?'#D4AF37':'#d94f7b'}" transform="rotate(${i*47} ${80+i*67%260} ${265+i*29%55})"/>`).join('')}
+${[85,130,290,335,135,285].map((x,i)=>`<g transform="translate(${x} ${i<4?222:140})"><path d="M0 20C-25 0-12-18 0-9C12-18 25 0 0 20Z" fill="#d7264c"/><path d="M-10-10L0-6L10-10L0-16Z" fill="#2e8b5a"/><path d="M-6 0h1M5 3h1M-1 8h1" stroke="#ffe08a" stroke-width="3"/></g>`).join('')}
+${xs.map((x,i)=>`<rect x="${x-4}" y="100" width="8" height="46" rx="3" fill="${i%2?'#EACB79':'#fff'}"/><path class="flame" d="M${x} 72Q${x+13} 92 ${x} 98Q${x-13} 92 ${x} 72" fill="#ffb629"/><path class="smoke" d="M${x} 96q-12-14 0-27t0-30"/>`).join('')}
+<text x="210" y="205" text-anchor="middle" font-family="Cormorant Garamond,serif" font-weight="700" font-size="30" fill="#8a6510">Happy Birthday</text>
+<text x="210" y="30" text-anchor="middle" font-size="26">✨👑✨</text></svg>`;
+
+/* PARTICLES: ambient gold dust + bursts */
+const cv=$('#fx'),cx=cv.getContext('2d'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let P=[];
+const size=()=>{cv.width=innerWidth;cv.height=innerHeight};size();addEventListener('resize',size);
+function add(t,x,y,vx,vy,life){P.push({t,x,y,vx,vy,life,c:['#D4AF37','#EACB79','#f5a9bc','#FFFDF5'][Math.random()*4|0]})}
+function burst(t,n){if(calm)n=8;for(let i=0;i<n;i++)add(t,innerWidth/2,innerHeight*.55,(Math.random()-.5)*14,-Math.random()*13,150)}
+if(!calm)setInterval(()=>add('✦',Math.random()*innerWidth,innerHeight,0,-.6-Math.random(),500),300);
+(function draw(){cx.clearRect(0,0,cv.width,cv.height);P=P.filter(p=>p.life-->0);for(const p of P){p.x+=p.vx;p.y+=p.vy;if(p.life<200&&p.t!='✦'){p.vy+=.22;p.vx*=.98}cx.fillStyle=p.c;cx.globalAlpha=Math.min(1,p.life/40);cx.font='14px serif';if(p.t)cx.fillText(p.t,p.x,p.y);else cx.fillRect(p.x,p.y,8,5)}requestAnimationFrame(draw)})();
+
+/* MUSIC: tries on load; if the browser blocks it, starts on the first tap or key */
+const song=$('#song'),play=$('#play');let fade;song.volume=.5;
+const events=['click','pointerup','touchend','keydown'];
+function autoStart(e){if(e&&e.target.closest&&e.target.closest('#music'))return;song.play().then(started).catch(()=>{})}
+function started(){events.forEach(n=>removeEventListener(n,autoStart,true));play.textContent='🎵 Pause'}
+events.forEach(n=>addEventListener(n,autoStart,true));autoStart();
+play.onclick=()=>{events.forEach(n=>removeEventListener(n,autoStart,true));clearInterval(fade);if(song.paused){song.volume=0;song.play().then(()=>{play.textContent='🎵 Pause';fade=setInterval(()=>{const t=+$('#vol').value;song.volume=Math.min(t,song.volume+.05);if(song.volume>=t)clearInterval(fade)},80)}).catch(()=>play.textContent='🎵 No audio file')}else{song.pause();play.textContent='🎵 Play'}};
+$('#vol').oninput=e=>{clearInterval(fade);song.volume=e.target.value};
+
+/* OPEN, SCROLL, REPLAY */
+let ac;const audio=()=>{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();return ac};
+const go=s=>$(s).scrollIntoView({behavior:'smooth'});
+$('#open').onclick=()=>{audio();burst('✦',80);setTimeout(()=>go('#party'),500)};
+$('#next').onclick=()=>go('#gallery');
+$('#replay').onclick=()=>{reset();go('#home');};
+const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add('on')),{threshold:.15});$$('.reveal').forEach(e=>io.observe(e));
+
+/* WISH, COUNTDOWN, BLOW */
+const wish=$('#wish'),status=$('#status');let timers=[],stream,raf,ready=false,session=0;
+const later=(f,ms)=>timers.push(setTimeout(f,ms));
+function stopMic(){cancelAnimationFrame(raf);stream&&stream.getTracks().forEach(t=>t.stop());stream=null}
+function reset(){session++;timers.forEach(clearTimeout);stopMic();ready=false;wish.classList.remove('dim','out');status.className='';status.textContent='';$('#make').hidden=false;$('#blowbox').hidden=true;$('#secret').hidden=true;$('#mic').disabled=false}
+$('#reset').onclick=reset;
+$('#make').onclick=()=>{audio();$('#make').hidden=true;wish.classList.add('dim');burst('✨',30);status.textContent='Think of something your heart truly wishes for...';
+ [3,2,1].forEach((n,i)=>later(()=>{status.className='count';status.textContent=n},3000+i*1000));
+ later(()=>{status.className='';status.textContent='NOW BLOW YOUR CANDLES! 🎂';$('#blowbox').hidden=false;ready=true},6000)};
+function chime(){const a=audio();[523,659,784,1047].forEach((f,i)=>{const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+i*.16;o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+1);o.connect(g).connect(a.destination);o.start(t);o.stop(t+1)})}
+function blowOut(){if(!ready)return;ready=false;stopMic();wish.classList.add('out');$('#blowbox').hidden=true;status.textContent='';chime();burst('',180);burst('💗',25);burst('✦',50);later(()=>{$('#secret').hidden=false},1600)}
+$('#blow').onclick=blowOut;
+$('#mic').onclick=async()=>{const mine=session;$('#mic').disabled=true;
+ try{const s=await navigator.mediaDevices.getUserMedia({audio:{noiseSuppression:false,echoCancellation:false}});
+  if(mine!==session||!ready){s.getTracks().forEach(t=>t.stop());return}
+  stream=s;const a=audio(),an=a.createAnalyser();an.fftSize=1024;a.createMediaStreamSource(s).connect(an);
+  const d=new Uint8Array(an.frequencyBinCount);let hits=0;status.textContent='Listening... blow gently into the mic 🌬️';
+  (function listen(){an.getByteFrequencyData(d);const low=d.slice(1,20).reduce((x,y)=>x+y)/19;hits=low>170?hits+1:Math.max(0,hits-1);hits>12?blowOut():raf=requestAnimationFrame(listen)})();
+ }catch(e){status.textContent="The microphone isn't available. Tap “Blow out the candles” instead 💗"}};
+
+/* GALLERY: REPLACE PHOTOS with images/gallery/1.jpg ... 8.jpg */
+let cur=0;const box=$('#box');
+const imgs=Array.from({length:8},(_,i)=>{const b=document.createElement('button'),m=new Image();m.alt='Adventure photo '+(i+1);m.onerror=()=>{m.onerror=null;m.src=`images/gallery/${i+1}.svg`};m.src=`images/gallery/${i+1}.jpg`;b.append(m);b.onclick=()=>{show(i);box.showModal()};$('#photos').append(b);return m});
+function show(i){cur=(i+8)%8;box.querySelector('img').src=imgs[cur].src;box.querySelector('img').alt=imgs[cur].alt}
+$('#lp').onclick=()=>show(cur-1);$('#ln').onclick=()=>show(cur+1);$('#lx').onclick=()=>box.close();
+box.onkeydown=e=>{if(e.key=='ArrowLeft')show(cur-1);if(e.key=='ArrowRight')show(cur+1)};
+
+/* QUOTES */
+const Q=["Life is a journey. Make every step an adventure.","The mountains are calling, and there's always another trail to explore.","Collect moments, not just destinations.","May your dreams be bigger than mountains and your adventures never-ending.","Not all who wander are lost; some are simply finding their next adventure."];
+let q=0,qt;const quote=$('#quote');quote.textContent=Q[0];
+function turn(n){q=(q+n+Q.length)%Q.length;quote.style.opacity=0;setTimeout(()=>{quote.textContent=Q[q];quote.style.opacity=1},400);clearInterval(qt);qt=setInterval(()=>turn(1),7000)}
+$('#nextq').onclick=()=>turn(1);$('#prevq').onclick=()=>turn(-1);qt=setInterval(()=>turn(1),7000);
+
+/* LOADING SCREEN (closes after 6s even if a file is slow) */
+const done=()=>$('#loader').classList.add('done');
+document.readyState=='complete'?done():addEventListener('load',()=>setTimeout(done,600));setTimeout(done,6000);
+/* BACK TO TOP */
+addEventListener('scroll',()=>{$('#top').hidden=scrollY<500},{passive:true});
+
+/* ALBUM: finds album/1.jpg (or .mp4) up to 40 automatically */
+function addMedia(el,n){el.style.order=n;$('#media').append(el);$('#empty').hidden=true}
+for(let n=1;n<=40;n++){
+ const i=new Image();i.alt='Album photo '+n;i.onload=()=>{const b=document.createElement('button');b.append(i);b.onclick=()=>{$('#view img').src=i.src;$('#view').showModal()};addMedia(b,n)};i.src=`album/${n}.jpg`;
+ const v=document.createElement('video');v.controls=true;v.playsInline=true;v.preload='metadata';v.onloadedmetadata=()=>addMedia(v,n);
+ let resume=false;v.onplay=()=>{if(!song.paused){resume=true;song.pause()}};v.onpause=v.onended=()=>{if(resume){resume=false;song.play()}};v.src=`album/${n}.mp4`;
+}
