@@ -394,46 +394,50 @@ $('#mic')?.addEventListener('click',async () => {
   }
 });
 
+
 /* =========================
-   PHOTO GALLERY
-   Uses 1.jpg to 17.jpg
+   OUR MEMORY ALBUM
+   17 PHOTOS + 13 VIDEOS
 ========================= */
+
 const photos = $('#photos');
+const media = $('#media');
+const empty = $('#empty');
 const box = $('#box');
 
 let cur = 0;
 const imgs = [];
 
+// Load all photos
 if (photos) {
-  for (let i=1;i<=17;i++) {
-    const b = document.createElement('button');
+  for (let i = 1; i <= 17; i++) {
+    const button = document.createElement('button');
     const img = new Image();
 
-    img.alt = `Birthday memory ${i}`;
     img.src = `${i}.jpg`;
+    img.alt = `Memory ${i}`;
     img.loading = 'lazy';
 
-    img.onerror = () => {
-      b.remove();
-    };
+    img.onerror = () => button.remove();
 
-    b.appendChild(img);
+    button.appendChild(img);
 
-    b.addEventListener('click',() => {
-      if (!box) return;
-      show(i-1);
-      box.showModal();
+    button.addEventListener('click', () => {
+      const index = imgs.indexOf(img);
+      show(index);
+      box?.showModal();
     });
 
-    photos.appendChild(b);
+    photos.appendChild(button);
     imgs.push(img);
   }
 }
 
+// Photo viewer
 function show(i) {
   if (!imgs.length || !box) return;
 
-  cur = (i+imgs.length)%imgs.length;
+  cur = (i + imgs.length) % imgs.length;
 
   const viewer = box.querySelector('img');
 
@@ -443,69 +447,43 @@ function show(i) {
   }
 }
 
-$('#lp')?.addEventListener('click',() => show(cur-1));
-$('#ln')?.addEventListener('click',() => show(cur+1));
-$('#lx')?.addEventListener('click',() => box?.close());
+$('#lp')?.addEventListener('click', () => show(cur - 1));
+$('#ln')?.addEventListener('click', () => show(cur + 1));
+$('#lx')?.addEventListener('click', () => box?.close());
 
-box?.addEventListener('keydown',e => {
-  if (e.key === 'ArrowLeft') show(cur-1);
-  if (e.key === 'ArrowRight') show(cur+1);
-});
-
-/* =========================
-   VIDEO GALLERY
-   Uses 18.mp4 to 30.mp4
-========================= */
-const media = $('#media');
-const empty = $('#empty');
-
+// Load all videos
 if (media) {
-  let loadedVideos = 0;
-
-  for (let i=18;i<=30;i++) {
+  for (let i = 18; i <= 30; i++) {
     const video = document.createElement('video');
 
+    video.src = `${i}.mp4`;
     video.controls = true;
     video.playsInline = true;
     video.preload = 'metadata';
-    video.src = `${i}.mp4`;
 
-    video.addEventListener('loadedmetadata',() => {
-      loadedVideos++;
-      if (empty) empty.hidden = true;
-    });
+    video.addEventListener('error', () => video.remove());
 
-    video.addEventListener('error',() => {
-      video.remove();
-      if (loadedVideos === 0 && media.children.length === 0 && empty) {
-        empty.hidden = false;
-      }
-    });
-
-    video.addEventListener('play',() => {
+    video.addEventListener('play', () => {
       if (song && !song.paused) {
         video.dataset.resumeMusic = 'true';
         song.pause();
       }
     });
 
-    video.addEventListener('pause',() => {
+    const resumeMusic = () => {
       if (video.dataset.resumeMusic === 'true') {
         delete video.dataset.resumeMusic;
         song?.play().catch(() => {});
       }
-    });
+    };
 
-    video.addEventListener('ended',() => {
-      if (video.dataset.resumeMusic === 'true') {
-        delete video.dataset.resumeMusic;
-        song?.play().catch(() => {});
-      }
-    });
+    video.addEventListener('pause', resumeMusic);
+    video.addEventListener('ended', resumeMusic);
 
     media.appendChild(video);
   }
 }
+
 
 /* =========================
    QUOTES
