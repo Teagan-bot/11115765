@@ -9,7 +9,7 @@ section{padding:72px 18px;position:relative;overflow:hidden}
 /* REPLACE BACKGROUNDS: add images/hero.jpg or images/sunset.jpg */
 .scene{background:linear-gradient(#09291dbb,#09291d99),url(images/hero.jpg) center/cover,url(images/hero.svg) center/cover}
 #finale{background:linear-gradient(#09291d88,#09291dcc),url(images/sunset.jpg) center/cover,url(images/sunset.svg) center/cover}
-#party,#gallery{background:var(--f)}
+#party,#gallery,#video-gallery{background:var(--f)}
 .btn{font:700 1rem Nunito,sans-serif;background:linear-gradient(120deg,var(--g),var(--s));color:var(--d);border:2px solid var(--g);border-radius:40px;padding:13px 26px;margin:6px;cursor:pointer;box-shadow:0 0 22px #d4af3755;transition:transform .2s}
 .btn:hover{transform:translateY(-3px)}.btn:disabled{opacity:.5}.alt{background:var(--d);color:var(--s)}.small{font-size:.85rem;padding:8px 16px}
 button:focus-visible,a:focus-visible{outline:3px solid var(--c)}
