@@ -1,93 +1,632 @@
-const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 
-/* BEARS (drawn in SVG) */
-$$('.bear').forEach(b=>b.innerHTML=`<svg viewBox="0 0 130 150" role="img" aria-label="Hiking bear"><rect x="18" y="68" width="35" height="55" rx="14" fill="#2e8b5a" stroke="#D4AF37" stroke-width="3"/><g fill="#a9714b"><circle cx="42" cy="22" r="14"/><circle cx="90" cy="22" r="14"/><circle cx="66" cy="45" r="34"/><ellipse cx="66" cy="102" rx="31" ry="34"/><ellipse cx="50" cy="137" rx="15" ry="10"/><ellipse cx="84" cy="137" rx="15" ry="10"/><rect class="arm" x="86" y="78" width="36" height="16" rx="8"/></g><ellipse cx="66" cy="56" rx="17" ry="12" fill="#f1d5b5"/><path d="M45 75L55 122" stroke="#1B6545" stroke-width="8"/><g fill="#24150d"><circle cx="54" cy="40" r="4"/><circle cx="78" cy="40" r="4"/><ellipse cx="66" cy="51" rx="6" ry="4"/></g><path d="M58 60q8 7 16 0" fill="none" stroke="#24150d" stroke-width="2"/></svg>`);
+:root {
+  --green: #315c45;
+  --green-dark: #203e30;
+  --cream: #fffaf0;
+  --pink: #f5dce1;
+  --gold: #d8b56d;
+  --text: #34483a;
+  --white: #ffffff;
+  --shadow: 0 12px 35px rgba(42, 58, 43, .12);
+}
 
-/* REPLACE GIFS: drop images/gifs/<name>.gif and it replaces the built-in art.
-   Names: hiking-bear butterfly balloons cake characters flowers teddy-cake bear-goodbye hearts stars confetti */
-$$('[data-gif]').forEach(el=>{const i=new Image();i.alt='';i.onload=()=>el.replaceChildren(i);i.src=`images/gifs/${el.dataset.gif}.gif`});
+* {
+  box-sizing: border-box;
+}
 
-/* CAKE */
-const xs=[150,180,210,240,270];
-$('#cake').innerHTML=`<svg viewBox="0 0 420 390" role="img" aria-label="Pink strawberry birthday cake">
-<ellipse cx="210" cy="355" rx="190" ry="24" fill="#D4AF37"/><ellipse cx="210" cy="349" rx="175" ry="18" fill="#FFFDF5"/>
-<rect x="65" y="235" width="290" height="112" rx="22" fill="#f5a9bc"/><rect x="110" y="150" width="200" height="95" rx="18" fill="#f9bfce"/>
-${[[110,150,200],[65,235,290]].map(([x,y,w])=>Array.from({length:w/25|0},(_,i)=>`<circle cx="${x+17+i*25}" cy="${y+5}" r="${14+i%2*4}" fill="#fffaf2"/>`).join('')).join('')}
-${Array.from({length:17},(_,i)=>`<circle cx="${77+i*16.6}" cy="338" r="6" fill="#EACB79" stroke="#b8901f"/>`).join('')}
-${Array.from({length:40},(_,i)=>`<rect x="${80+i*67%260}" y="${265+i*29%55}" width="9" height="3" rx="1.5" fill="${i%2?'#D4AF37':'#d94f7b'}" transform="rotate(${i*47} ${80+i*67%260} ${265+i*29%55})"/>`).join('')}
-${[85,130,290,335,135,285].map((x,i)=>`<g transform="translate(${x} ${i<4?222:140})"><path d="M0 20C-25 0-12-18 0-9C12-18 25 0 0 20Z" fill="#d7264c"/><path d="M-10-10L0-6L10-10L0-16Z" fill="#2e8b5a"/><path d="M-6 0h1M5 3h1M-1 8h1" stroke="#ffe08a" stroke-width="3"/></g>`).join('')}
-${xs.map((x,i)=>`<rect x="${x-4}" y="100" width="8" height="46" rx="3" fill="${i%2?'#EACB79':'#fff'}"/><path class="flame" d="M${x} 72Q${x+13} 92 ${x} 98Q${x-13} 92 ${x} 72" fill="#ffb629"/><path class="smoke" d="M${x} 96q-12-14 0-27t0-30"/>`).join('')}
-<text x="210" y="205" text-anchor="middle" font-family="Cormorant Garamond,serif" font-weight="700" font-size="30" fill="#8a6510">Happy Birthday</text>
-<text x="210" y="30" text-anchor="middle" font-size="26">✨👑✨</text></svg>`;
+html {
+  scroll-behavior: smooth;
+}
 
-/* PARTICLES: ambient gold dust + bursts */
-const cv=$('#fx'),cx=cv.getContext('2d'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let P=[];
-const size=()=>{cv.width=innerWidth;cv.height=innerHeight};size();addEventListener('resize',size);
-function add(t,x,y,vx,vy,life){P.push({t,x,y,vx,vy,life,c:['#D4AF37','#EACB79','#f5a9bc','#FFFDF5'][Math.random()*4|0]})}
-function burst(t,n){if(calm)n=8;for(let i=0;i<n;i++)add(t,innerWidth/2,innerHeight*.55,(Math.random()-.5)*14,-Math.random()*13,150)}
-if(!calm)setInterval(()=>add('✦',Math.random()*innerWidth,innerHeight,0,-.6-Math.random(),500),300);
-(function draw(){cx.clearRect(0,0,cv.width,cv.height);P=P.filter(p=>p.life-->0);for(const p of P){p.x+=p.vx;p.y+=p.vy;if(p.life<200&&p.t!='✦'){p.vy+=.22;p.vx*=.98}cx.fillStyle=p.c;cx.globalAlpha=Math.min(1,p.life/40);cx.font='14px serif';if(p.t)cx.fillText(p.t,p.x,p.y);else cx.fillRect(p.x,p.y,8,5)}requestAnimationFrame(draw)})();
+body {
+  margin: 0;
+  color: var(--text);
+  background: var(--cream);
+  font-family: "Nunito", sans-serif;
+  line-height: 1.7;
+  overflow-x: hidden;
+}
 
-/* MUSIC: tries on load; if the browser blocks it, starts on the first tap or key */
-const song=$('#song'),play=$('#play');let fade;song.volume=.5;
-const events=['click','pointerup','touchend','keydown'];
-function autoStart(e){if(e&&e.target.closest&&e.target.closest('#music'))return;song.play().then(started).catch(()=>{})}
-function started(){events.forEach(n=>removeEventListener(n,autoStart,true));play.textContent='🎵 Pause'}
-events.forEach(n=>addEventListener(n,autoStart,true));autoStart();
-play.onclick=()=>{events.forEach(n=>removeEventListener(n,autoStart,true));clearInterval(fade);if(song.paused){song.volume=0;song.play().then(()=>{play.textContent='🎵 Pause';fade=setInterval(()=>{const t=+$('#vol').value;song.volume=Math.min(t,song.volume+.05);if(song.volume>=t)clearInterval(fade)},80)}).catch(()=>play.textContent='🎵 No audio file')}else{song.pause();play.textContent='🎵 Play'}};
-$('#vol').oninput=e=>{clearInterval(fade);song.volume=e.target.value};
+button,
+input {
+  font: inherit;
+}
 
-/* OPEN, SCROLL, REPLAY */
-let ac;const audio=()=>{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();return ac};
-const go=s=>$(s).scrollIntoView({behavior:'smooth'});
-$('#open').onclick=()=>{audio();burst('✦',80);setTimeout(()=>go('#party'),500)};
-$('#next').onclick=()=>go('#gallery');
-$('#replay').onclick=()=>{reset();go('#home');};
-const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add('on')),{threshold:.15});$$('.reveal').forEach(e=>io.observe(e));
+button {
+  cursor: pointer;
+}
 
-/* WISH, COUNTDOWN, BLOW */
-const wish=$('#wish'),status=$('#status');let timers=[],stream,raf,ready=false,session=0;
-const later=(f,ms)=>timers.push(setTimeout(f,ms));
-function stopMic(){cancelAnimationFrame(raf);stream&&stream.getTracks().forEach(t=>t.stop());stream=null}
-function reset(){session++;timers.forEach(clearTimeout);stopMic();ready=false;wish.classList.remove('dim','out');status.className='';status.textContent='';$('#make').hidden=false;$('#blowbox').hidden=true;$('#secret').hidden=true;$('#mic').disabled=false}
-$('#reset').onclick=reset;
-$('#make').onclick=()=>{audio();$('#make').hidden=true;wish.classList.add('dim');burst('✨',30);status.textContent='Think of something your heart truly wishes for...';
- [3,2,1].forEach((n,i)=>later(()=>{status.className='count';status.textContent=n},3000+i*1000));
- later(()=>{status.className='';status.textContent='NOW BLOW YOUR CANDLES! 🎂';$('#blowbox').hidden=false;ready=true},6000)};
-function chime(){const a=audio();[523,659,784,1047].forEach((f,i)=>{const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+i*.16;o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+1);o.connect(g).connect(a.destination);o.start(t);o.stop(t+1)})}
-function blowOut(){if(!ready)return;ready=false;stopMic();wish.classList.add('out');$('#blowbox').hidden=true;status.textContent='';chime();burst('',180);burst('💗',25);burst('✦',50);later(()=>{$('#secret').hidden=false},1600)}
-$('#blow').onclick=blowOut;
-$('#mic').onclick=async()=>{const mine=session;$('#mic').disabled=true;
- try{const s=await navigator.mediaDevices.getUserMedia({audio:{noiseSuppression:false,echoCancellation:false}});
-  if(mine!==session||!ready){s.getTracks().forEach(t=>t.stop());return}
-  stream=s;const a=audio(),an=a.createAnalyser();an.fftSize=1024;a.createMediaStreamSource(s).connect(an);
-  const d=new Uint8Array(an.frequencyBinCount);let hits=0;status.textContent='Listening... blow gently into the mic 🌬️';
-  (function listen(){an.getByteFrequencyData(d);const low=d.slice(1,20).reduce((x,y)=>x+y)/19;hits=low>170?hits+1:Math.max(0,hits-1);hits>12?blowOut():raf=requestAnimationFrame(listen)})();
- }catch(e){status.textContent="The microphone isn't available. Tap “Blow out the candles” instead 💗"}};
+h1,
+h2,
+h3 {
+  font-family: "Cormorant Garamond", serif;
+  line-height: 1.15;
+}
 
-/* GALLERY: REPLACE PHOTOS with images/gallery/1.jpg ... 8.jpg */
-let cur=0;const box=$('#box');
-const imgs=Array.from({length:8},(_,i)=>{const b=document.createElement('button'),m=new Image();m.alt='Adventure photo '+(i+1);m.onerror=()=>{m.onerror=null;m.src=`images/gallery/${i+1}.svg`};m.src=`images/gallery/${i+1}.jpg`;b.append(m);b.onclick=()=>{show(i);box.showModal()};$('#photos').append(b);return m});
-function show(i){cur=(i+8)%8;box.querySelector('img').src=imgs[cur].src;box.querySelector('img').alt=imgs[cur].alt}
-$('#lp').onclick=()=>show(cur-1);$('#ln').onclick=()=>show(cur+1);$('#lx').onclick=()=>box.close();
-box.onkeydown=e=>{if(e.key=='ArrowLeft')show(cur-1);if(e.key=='ArrowRight')show(cur+1)};
+h1 {
+  font-size: clamp(3rem, 7vw, 5.8rem);
+  margin: 12px 0;
+}
+
+h2 {
+  font-size: clamp(2.3rem, 5vw, 3.5rem);
+}
+
+h3 {
+  font-size: clamp(1.8rem, 4vw, 2.5rem);
+}
+
+p {
+  max-width: 720px;
+  margin: 12px auto;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* LOADER */
+#loader {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: var(--cream);
+  text-align: center;
+  transition: opacity .5s ease, visibility .5s ease;
+}
+
+#loader img {
+  width: 130px;
+  height: 130px;
+  object-fit: contain;
+}
+
+#loader i {
+  width: 150px;
+  height: 5px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #eadfd0;
+}
+
+#loader i::after {
+  content: "";
+  display: block;
+  width: 45%;
+  height: 100%;
+  background: var(--green);
+  animation: loading 1s infinite ease-in-out;
+}
+
+#loader.done {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+@keyframes loading {
+  from { transform: translateX(-110%); }
+  to { transform: translateX(340%); }
+}
+
+/* CANVAS EFFECT */
+#fx {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* MUSIC CONTROL */
+#music {
+  position: fixed;
+  z-index: 50;
+  top: 15px;
+  right: 15px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 13px;
+  border: 1px solid rgba(49, 92, 69, .12);
+  border-radius: 30px;
+  background: rgba(255, 250, 240, .92);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(10px);
+}
+
+#music button {
+  border: 0;
+  color: var(--green);
+  background: transparent;
+  font-weight: 700;
+}
+
+#vol {
+  width: 85px;
+  accent-color: var(--green);
+}
+
+/* BUTTONS */
+.btn {
+  display: inline-block;
+  padding: 13px 23px;
+  margin: 8px 4px;
+  border: 0;
+  border-radius: 30px;
+  color: white;
+  background: var(--green);
+  box-shadow: 0 5px 15px rgba(49, 92, 69, .18);
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform .2s ease, background .2s ease;
+}
+
+.btn:hover {
+  transform: translateY(-3px);
+  background: var(--green-dark);
+}
+
+.btn.alt {
+  color: var(--green);
+  background: #e8eee6;
+}
+
+.btn.small {
+  padding: 9px 17px;
+  font-size: .9rem;
+}
+
+/* HERO */
+.full {
+  min-height: 100vh;
+}
+
+.scene {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 100px 22px 65px;
+  text-align: center;
+  overflow: hidden;
+}
+
+#home {
+  background:
+    linear-gradient(rgba(255, 250, 240, .68), rgba(255, 250, 240, .83)),
+    url("images/hero.svg") center / cover no-repeat;
+}
+
+.hero-content,
+.finale-content {
+  position: relative;
+  z-index: 2;
+  width: min(900px, 100%);
+}
+
+.eyebrow {
+  color: #9a7950;
+  font-size: .78rem;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+}
+
+#home h1 {
+  color: var(--green-dark);
+}
+
+#home p {
+  font-size: 1.15rem;
+}
+
+.hint {
+  display: block;
+  margin-top: 22px;
+  color: var(--green);
+  text-decoration: none;
+}
+
+.Explorer {
+  min-height: 100px;
+}
+
+/* FLOATING DECORATIONS */
+.fly {
+  position: absolute;
+  top: 18%;
+  left: 8%;
+  font-size: 2.5rem;
+  animation: float 4s ease-in-out infinite;
+}
+
+.fly.two {
+  top: auto;
+  right: 9%;
+  bottom: 17%;
+  left: auto;
+  animation-delay: 1.5s;
+}
+
+.gif img {
+  display: inline-block;
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+.float {
+  display: inline-block;
+  animation: float 3.5s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-13px); }
+}
+
+/* GENERAL SECTIONS */
+main > section {
+  padding: 85px 22px;
+  text-align: center;
+}
+
+#party,
+#gallery,
+#video-gallery {
+  background: var(--cream);
+}
+
+#wish {
+  background: #f7e9e6;
+}
+
+.big {
+  color: var(--green);
+}
+
+.sub {
+  color: #788477;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  margin: 25px auto;
+}
+
+.row .gif {
+  min-width: 65px;
+  min-height: 65px;
+}
+
+.letter {
+  width: min(750px, 100%);
+  margin: 35px auto 0;
+  padding: 30px;
+  border: 1px solid rgba(49, 92, 69, .12);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, .75);
+  box-shadow: var(--shadow);
+}
+
+.letter p {
+  margin: 13px auto;
+}
+
+/* CAKE AND CANDLES */
+.stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  min-height: 190px;
+  margin: 25px auto;
+}
+
+.side {
+  width: 85px;
+}
+
+#cake {
+  position: relative;
+  width: 190px;
+  height: 145px;
+}
+
+.cake-base {
+  position: absolute;
+  bottom: 0;
+  left: 10px;
+  width: 170px;
+  height: 85px;
+  border: 3px solid #d99d83;
+  border-radius: 14px 14px 22px 22px;
+  background: linear-gradient(#f7c8b7 0 18%, #fff0df 18% 100%);
+  box-shadow: 0 8px 0 #d99d83;
+}
+
+.cake-base::before {
+  content: "";
+  position: absolute;
+  top: 18px;
+  left: 0;
+  width: 100%;
+  height: 8px;
+  background: #fff8ec;
+}
+
+.candle {
+  position: absolute;
+  z-index: 2;
+  bottom: 84px;
+  width: 9px;
+  height: 39px;
+  border-radius: 4px;
+  background: repeating-linear-gradient(
+    135deg,
+    #fff 0 5px,
+    #d7a95f 5px 9px
+  );
+}
+
+.candle:nth-child(1) { left: 48px; }
+.candle:nth-child(2) { left: 90px; }
+.candle:nth-child(3) { left: 132px; }
+
+.flame {
+  position: absolute;
+  top: -14px;
+  left: -2px;
+  width: 13px;
+  height: 17px;
+  border-radius: 50% 50% 50% 0;
+  background: #ffb52e;
+  box-shadow: 0 0 15px #ffb52e;
+  transform: rotate(-45deg);
+  animation: flicker .5s infinite alternate;
+}
+
+@keyframes flicker {
+  to { transform: rotate(-40deg) scale(.85); }
+}
+
+#cake.blown .flame {
+  display: none;
+}
+
+#status {
+  min-height: 28px;
+  color: var(--green);
+  font-weight: 700;
+}
+
+/* GALLERIES */
+.photo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+  width: min(1100px, 100%);
+  margin: 30px auto 0;
+}
+
+.photo-grid button {
+  padding: 0;
+  overflow: hidden;
+  border: 5px solid white;
+  border-radius: 15px;
+  background: white;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  transition: transform .25s ease;
+}
+
+.photo-grid button:hover {
+  transform: translateY(-5px) rotate(-1deg);
+}
+
+.photo-grid img {
+  display: block;
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+}
+
+.media-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 18px;
+  width: min(1100px, 100%);
+  margin: 30px auto 0;
+}
+
+.media-grid video {
+  display: block;
+  width: 100%;
+  border: 5px solid white;
+  border-radius: 15px;
+  background: #222;
+  box-shadow: var(--shadow);
+}
 
 /* QUOTES */
-const Q=["Life is a journey. Make every step an adventure.","The mountains are calling, and there's always another trail to explore.","Collect moments, not just destinations.","May your dreams be bigger than mountains and your adventures never-ending.","Not all who wander are lost; some are simply finding their next adventure."];
-let q=0,qt;const quote=$('#quote');quote.textContent=Q[0];
-function turn(n){q=(q+n+Q.length)%Q.length;quote.style.opacity=0;setTimeout(()=>{quote.textContent=Q[q];quote.style.opacity=1},400);clearInterval(qt);qt=setInterval(()=>turn(1),7000)}
-$('#nextq').onclick=()=>turn(1);$('#prevq').onclick=()=>turn(-1);qt=setInterval(()=>turn(1),7000);
+#quotes {
+  min-height: 420px;
+  background:
+    linear-gradient(rgba(255, 250, 240, .78), rgba(255, 250, 240, .88)),
+    url("images/sunset.svg") center / cover no-repeat;
+}
 
-/* LOADING SCREEN (closes after 6s even if a file is slow) */
-const done=()=>$('#loader').classList.add('done');
-document.readyState=='complete'?done():addEventListener('load',()=>setTimeout(done,600));setTimeout(done,6000);
+.quote-card {
+  width: min(750px, 100%);
+  padding: 35px;
+  border: 1px solid rgba(49, 92, 69, .12);
+  border-radius: 22px;
+  background: rgba(255, 255, 255, .8);
+  box-shadow: var(--shadow);
+}
+
+#quote {
+  min-height: 100px;
+  margin: 20px auto;
+  color: var(--green-dark);
+  font-family: "Cormorant Garamond", serif;
+  font-size: clamp(1.8rem, 4vw, 2.7rem);
+}
+
+.quote-buttons {
+  margin-top: 20px;
+}
+
+/* FINALE */
+#finale {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 22px;
+  color: var(--green-dark);
+  text-align: center;
+  background:
+    linear-gradient(rgba(255, 250, 240, .55), rgba(255, 250, 240, .78)),
+    url("images/sunset.svg") center / cover no-repeat;
+}
+
+#finale h2,
+#finale h3 {
+  color: var(--green-dark);
+}
+
+/* REVEAL */
+.reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity .8s ease, transform .8s ease;
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* DIALOG */
+dialog {
+  width: min(650px, calc(100% - 30px));
+  max-height: 90vh;
+  padding: 25px;
+  border: 0;
+  border-radius: 18px;
+  color: var(--text);
+  background: var(--cream);
+  box-shadow: 0 20px 70px rgba(0, 0, 0, .3);
+}
+
+dialog::backdrop {
+  background: rgba(20, 30, 22, .7);
+  backdrop-filter: blur(4px);
+}
+
+#box > img {
+  display: block;
+  max-width: 100%;
+  max-height: 65vh;
+  margin: 0 auto;
+  border-radius: 10px;
+  object-fit: contain;
+}
+
+.dialog-close {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  border: 0;
+  color: var(--green);
+  background: transparent;
+  font-size: 2rem;
+}
+
+.dialog-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
 /* BACK TO TOP */
-addEventListener('scroll',()=>{$('#top').hidden=scrollY<500},{passive:true});
+#top {
+  position: fixed;
+  z-index: 40;
+  right: 18px;
+  bottom: 18px;
+  display: grid;
+  width: 45px;
+  height: 45px;
+  place-items: center;
+  border-radius: 50%;
+  color: white;
+  background: var(--green);
+  box-shadow: var(--shadow);
+  font-size: 1.4rem;
+  text-decoration: none;
+}
 
-/* ALBUM: finds album/1.jpg (or .mp4) up to 40 automatically */
-function addMedia(el,n){el.style.order=n;$('#media').append(el);$('#empty').hidden=true}
-for(let n=1;n<=40;n++){
- const i=new Image();i.alt='Album photo '+n;i.onload=()=>{const b=document.createElement('button');b.append(i);b.onclick=()=>{$('#view img').src=i.src;$('#view').showModal()};addMedia(b,n)};i.src=`album/${n}.jpg`;
- const v=document.createElement('video');v.controls=true;v.playsInline=true;v.preload='metadata';v.onloadedmetadata=()=>addMedia(v,n);
- let resume=false;v.onplay=()=>{if(!song.paused){resume=true;song.pause()}};v.onpause=v.onended=()=>{if(resume){resume=false;song.play()}};v.src=`album/${n}.mp4`;
+@media (max-width: 600px) {
+  main > section {
+    padding: 65px 16px;
+  }
+
+  #music {
+    top: 10px;
+    right: 10px;
+    padding: 7px 10px;
+  }
+
+  #vol {
+    width: 60px;
+  }
+
+  .letter,
+  .quote-card {
+    padding: 22px 17px;
+  }
+
+  .photo-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .photo-grid img {
+    height: 150px;
+  }
+
+  .media-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .stage {
+    gap: 8px;
+  }
+
+  .side {
+    width: 55px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
 }
