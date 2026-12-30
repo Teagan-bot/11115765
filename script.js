@@ -451,17 +451,23 @@ $('#lp')?.addEventListener('click', () => show(cur - 1));
 $('#ln')?.addEventListener('click', () => show(cur + 1));
 $('#lx')?.addEventListener('click', () => box?.close());
 
-// Load all videos
+// Load videos - mobile friendly
 if (media) {
   for (let i = 18; i <= 30; i++) {
     const video = document.createElement('video');
 
-    video.src = `${i}.mp4`;
     video.controls = true;
     video.playsInline = true;
-    video.preload = 'metadata';
+    video.setAttribute('playsinline', '');
+    video.setAttribute('webkit-playsinline', '');
+    video.preload = 'none';
+    video.setAttribute('aria-label', `Birthday memory video ${i}`);
 
-    video.addEventListener('error', () => video.remove());
+    const source = document.createElement('source');
+    source.src = `${i}.mp4`;
+    source.type = 'video/mp4';
+
+    video.appendChild(source);
 
     video.addEventListener('play', () => {
       if (song && !song.paused) {
@@ -480,10 +486,13 @@ if (media) {
     video.addEventListener('pause', resumeMusic);
     video.addEventListener('ended', resumeMusic);
 
+    video.addEventListener('error', () => {
+      console.error(`Unable to load video: ${i}.mp4`);
+    });
+
     media.appendChild(video);
   }
 }
-
 
 /* =========================
    QUOTES
