@@ -396,7 +396,7 @@ $('#mic')?.addEventListener('click',async () => {
 
 
 /* =========================
-   OUR MEMORY ALBUM
+    MEMORY ALBUM
    17 PHOTOS + 13 VIDEOS
 ========================= */
 
