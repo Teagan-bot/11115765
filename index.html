@@ -20,9 +20,7 @@
   </div>
 
   <noscript>
-    <style>
-      #loader { display: none; }
-    </style>
+    <style>#loader { display: none; }</style>
   </noscript>
 
   <canvas id="fx" aria-hidden="true"></canvas>
@@ -33,11 +31,10 @@
   </div>
 
   <audio id="song" loop preload="auto">
-    <source src="music.mp3">
-    <source src="audio/music.wav">
+    <source src="music.mp3" type="audio/mpeg">
   </audio>
 
-  <!-- HOME SECTION -->
+  <!-- HOME -->
   <section id="home" class="full scene">
     <h1>An adventure is about to begin...</h1>
     <p>Today is all about celebrating YOU! 💚</p>
@@ -46,7 +43,7 @@
 
     <a class="hint" href="#party">Scroll down to explore ↓</a>
 
-    <div class="Explorer gif" data-gif="happy Explorer.gif"></div>
+    <div class="Explorer gif" data-gif="happy Explorer"></div>
 
     <span class="fly gif" data-gif="butterfly">🦋</span>
     <span class="fly two gif" data-gif="butterfly">🦋</span>
@@ -54,9 +51,8 @@
 
   <main>
 
-    <!-- BIRTHDAY SECTION -->
+    <!-- BIRTHDAY -->
     <section id="party">
-
       <h2 class="big">Happy Birthday!</h2>
 
       <p class="sub">
@@ -64,38 +60,34 @@
       </p>
 
       <div class="row">
-        <span class="gif float" data-gif="balloons.gif">🎈</span>
-        <span class="gif float" data-gif="cake.gif">🎂</span>
-        <span class="gif float" data-gif="characters.gif"></span>
-        <span class="gif float" data-gif="Confetti.gif"></span>
+        <span class="gif float" data-gif="balloons">🎈</span>
+        <span class="gif float" data-gif="cake">🎂</span>
+        <span class="gif float" data-gif="characters"></span>
+        <span class="gif float" data-gif="Confetti"></span>
       </div>
 
       <div class="letter reveal">
         <p>Happy birthday!</p>
-
         <p>
           I hope this year is good to you, with good health, more trips and plenty of new trails.
           When things get tough, I hope you remember how far you've already come.
         </p>
-
         <p>Enjoy your day. You deserve it.</p>
       </div>
-
     </section>
 
-    <!-- WISH SECTION -->
+    <!-- WISH -->
     <section id="wish">
-
       <h2>Before we continue, there's something special you need to do...</h2>
 
       <p>Close your eyes, take a deep breath, and make a wish. 💫</p>
 
       <div class="stage">
-        <span class="gif side" data-gif="balloon Explorer.gif"></span>
+        <span class="gif side" data-gif="balloon Explorer"></span>
 
         <div id="cake"></div>
 
-        <span class="gif side float" data-gif="balloons.gif">🎈</span>
+        <span class="gif side float" data-gif="balloons">🎈</span>
       </div>
 
       <p id="status" role="status" aria-live="polite"></p>
@@ -108,7 +100,6 @@
       </div>
 
       <div id="secret" class="letter" hidden>
-
         <h3>Your wish is now between you and the universe. ✨</h3>
 
         <p>May all the wishes you made today find their way to you.</p>
@@ -123,13 +114,11 @@
         <p><b>HAPPY BIRTHDAY! 💗</b></p>
 
         <button id="next" class="btn">Continue the adventure</button>
-
       </div>
 
       <p>
         <button id="reset" class="btn alt small">↺ Relight candles</button>
       </p>
-
     </section>
 
     <!-- PHOTO GALLERY -->
@@ -141,29 +130,25 @@
       <div id="photos"></div>
     </section>
 
-    <!-- VIDEO AND ALBUM GALLERY -->
+    <!-- VIDEO GALLERY -->
     <section id="video-gallery">
-      <h2>Gallery</h2>
+      <h2>Our Beautiful Memories</h2>
 
       <p id="empty">Your photos and videos will appear here.</p>
 
       <div id="media"></div>
     </section>
 
-    <!-- QUOTES SECTION -->
+    <!-- QUOTES -->
     <section id="quotes" class="scene">
-
       <blockquote id="quote" aria-live="polite"></blockquote>
 
       <button id="prevq" class="btn alt small">Previous</button>
-
       <button id="nextq" class="btn alt small">Next quote</button>
-
     </section>
 
-    <!-- FINAL BIRTHDAY SECTION -->
+    <!-- FINALE -->
     <section id="finale" class="full">
-
       <h2>Another year, another adventure.</h2>
 
       <p class="reveal">
@@ -180,21 +165,15 @@
       <h2 class="big reveal">Happy Birthday! 💚</h2>
 
       <div class="row">
-
-        <div class="Explorer gif" data-gif="excited Explorer.gif"></div>
-
-        <span class="gif float" data-gif="hearts.gif"></span>
-
-        <span class="gif float" data-gif="balloons.gif"></span>
-
-        <span class="gif float" data-gif="Confetti.gif">🎊</span>
-
+        <div class="Explorer gif" data-gif="excited Explorer"></div>
+        <span class="gif float" data-gif="hearts"></span>
+        <span class="gif float" data-gif="balloons"></span>
+        <span class="gif float" data-gif="Confetti">🎊</span>
       </div>
 
       <button id="replay" class="btn">
         Replay your birthday surprise
       </button>
-
     </section>
 
   </main>
@@ -212,7 +191,7 @@
     <button id="ln">Next ›</button>
   </dialog>
 
-  <!-- ALBUM PHOTO VIEWER -->
+  <!-- ALBUM VIEWER -->
   <dialog id="view">
     <img alt="Album photo">
     <br>
