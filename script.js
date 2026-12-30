@@ -1,632 +1,465 @@
 
-:root {
-  --green: #315c45;
-  --green-dark: #203e30;
-  --cream: #fffaf0;
-  --pink: #f5dce1;
-  --gold: #d8b56d;
-  --text: #34483a;
-  --white: #ffffff;
-  --shadow: 0 12px 35px rgba(42, 58, 43, .12);
-}
+document.addEventListener("DOMContentLoaded", () => {
+  const $ = (selector) => document.querySelector(selector);
 
-* {
-  box-sizing: border-box;
-}
+  // ELEMENTS
+  const loader = $("#loader");
+  const song = $("#song");
+  const cake = $("#cake");
+  const status = $("#status");
+  const blowbox = $("#blowbox");
+  const secret = $("#secret");
 
-html {
-  scroll-behavior: smooth;
-}
+  // HIDE LOADER
+  window.addEventListener("load", () => {
+    setTimeout(() => loader?.classList.add("done"), 700);
+  });
 
-body {
-  margin: 0;
-  color: var(--text);
-  background: var(--cream);
-  font-family: "Nunito", sans-serif;
-  line-height: 1.7;
-  overflow-x: hidden;
-}
+  // GIF LOADER
+  document.querySelectorAll("[data-gif]").forEach((element) => {
+    const image = new Image();
+    image.alt = "";
+    image.onload = () => element.replaceChildren(image);
+    image.onerror = () => {
+      console.warn("GIF not found:", element.dataset.gif);
+    };
+    image.src = `images/gifs/${element.dataset.gif}.gif`;
+  });
 
-button,
-input {
-  font: inherit;
-}
+  // MUSIC CONTROLS
+  const playButton = $("#play");
+  const volume = $("#vol");
 
-button {
-  cursor: pointer;
-}
+  if (song && volume) {
+    song.volume = Number(volume.value);
 
-h1,
-h2,
-h3 {
-  font-family: "Cormorant Garamond", serif;
-  line-height: 1.15;
-}
+    volume.addEventListener("input", () => {
+      song.volume = Number(volume.value);
+    });
+  }
 
-h1 {
-  font-size: clamp(3rem, 7vw, 5.8rem);
-  margin: 12px 0;
-}
+  async function toggleMusic() {
+    if (!song || !playButton) return;
 
-h2 {
-  font-size: clamp(2.3rem, 5vw, 3.5rem);
-}
+    if (song.paused) {
+      try {
+        await song.play();
+        playButton.textContent = "⏸ Pause";
+      } catch (error) {
+        playButton.textContent = "🎵 Play";
+        status.textContent = "Tap Play again to start the music.";
+      }
+    } else {
+      song.pause();
+      playButton.textContent = "🎵 Play";
+    }
+  }
 
-h3 {
-  font-size: clamp(1.8rem, 4vw, 2.5rem);
-}
+  playButton?.addEventListener("click", toggleMusic);
 
-p {
-  max-width: 720px;
-  margin: 12px auto;
-}
+  song?.addEventListener("play", () => {
+    if (playButton) playButton.textContent = "⏸ Pause";
+  });
 
-[hidden] {
-  display: none !important;
-}
+  song?.addEventListener("pause", () => {
+    if (playButton) playButton.textContent = "🎵 Play";
+  });
 
-/* LOADER */
-#loader {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  background: var(--cream);
-  text-align: center;
-  transition: opacity .5s ease, visibility .5s ease;
-}
+  // NAVIGATION
+  $("#open")?.addEventListener("click", () => {
+    $("#party")?.scrollIntoView({ behavior: "smooth" });
+    if (song?.paused) toggleMusic();
+  });
 
-#loader img {
-  width: 130px;
-  height: 130px;
-  object-fit: contain;
-}
+  $("#next")?.addEventListener("click", () => {
+    $("#gallery")?.scrollIntoView({ behavior: "smooth" });
+  });
 
-#loader i {
-  width: 150px;
-  height: 5px;
-  overflow: hidden;
-  border-radius: 20px;
-  background: #eadfd0;
-}
+  $("#replay")?.addEventListener("click", () => {
+    resetWish();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
 
-#loader i::after {
-  content: "";
-  display: block;
-  width: 45%;
-  height: 100%;
-  background: var(--green);
-  animation: loading 1s infinite ease-in-out;
-}
+  // BACK TO TOP BUTTON
+  const topButton = $("#top");
 
-#loader.done {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-}
+  window.addEventListener("scroll", () => {
+    if (topButton) {
+      topButton.hidden = window.scrollY < 450;
+    }
+  });
 
-@keyframes loading {
-  from { transform: translateX(-110%); }
-  to { transform: translateX(340%); }
-}
+  // REVEAL ELEMENTS WHEN SCROLLING
+  const revealElements = document.querySelectorAll(".reveal");
 
-/* CANVAS EFFECT */
-#fx {
-  position: fixed;
-  inset: 0;
-  z-index: 20;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
 
-/* MUSIC CONTROL */
-#music {
-  position: fixed;
-  z-index: 50;
-  top: 15px;
-  right: 15px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 9px 13px;
-  border: 1px solid rgba(49, 92, 69, .12);
-  border-radius: 30px;
-  background: rgba(255, 250, 240, .92);
-  box-shadow: var(--shadow);
-  backdrop-filter: blur(10px);
-}
+    revealElements.forEach((element) => observer.observe(element));
+  } else {
+    revealElements.forEach((element) => element.classList.add("visible"));
+  }
 
-#music button {
-  border: 0;
-  color: var(--green);
-  background: transparent;
-  font-weight: 700;
-}
+  // PHOTO GALLERY: 1.jpg TO 17.jpg
+  const photoContainer = $("#photos");
+  const photoDialog = $("#box");
+  const dialogImage = $("#box img");
+  const dialogCaption = $("#box p");
 
-#vol {
-  width: 85px;
-  accent-color: var(--green);
-}
-
-/* BUTTONS */
-.btn {
-  display: inline-block;
-  padding: 13px 23px;
-  margin: 8px 4px;
-  border: 0;
-  border-radius: 30px;
-  color: white;
-  background: var(--green);
-  box-shadow: 0 5px 15px rgba(49, 92, 69, .18);
-  font-weight: 700;
-  text-decoration: none;
-  transition: transform .2s ease, background .2s ease;
-}
-
-.btn:hover {
-  transform: translateY(-3px);
-  background: var(--green-dark);
-}
-
-.btn.alt {
-  color: var(--green);
-  background: #e8eee6;
-}
-
-.btn.small {
-  padding: 9px 17px;
-  font-size: .9rem;
-}
-
-/* HERO */
-.full {
-  min-height: 100vh;
-}
-
-.scene {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 100px 22px 65px;
-  text-align: center;
-  overflow: hidden;
-}
-
-#home {
-  background:
-    linear-gradient(rgba(255, 250, 240, .68), rgba(255, 250, 240, .83)),
-    url("images/hero.svg") center / cover no-repeat;
-}
-
-.hero-content,
-.finale-content {
-  position: relative;
-  z-index: 2;
-  width: min(900px, 100%);
-}
-
-.eyebrow {
-  color: #9a7950;
-  font-size: .78rem;
-  font-weight: 700;
-  letter-spacing: .2em;
-  text-transform: uppercase;
-}
-
-#home h1 {
-  color: var(--green-dark);
-}
-
-#home p {
-  font-size: 1.15rem;
-}
-
-.hint {
-  display: block;
-  margin-top: 22px;
-  color: var(--green);
-  text-decoration: none;
-}
-
-.Explorer {
-  min-height: 100px;
-}
-
-/* FLOATING DECORATIONS */
-.fly {
-  position: absolute;
-  top: 18%;
-  left: 8%;
-  font-size: 2.5rem;
-  animation: float 4s ease-in-out infinite;
-}
-
-.fly.two {
-  top: auto;
-  right: 9%;
-  bottom: 17%;
-  left: auto;
-  animation-delay: 1.5s;
-}
-
-.gif img {
-  display: inline-block;
-  max-width: 100%;
-  height: auto;
-  object-fit: contain;
-}
-
-.float {
-  display: inline-block;
-  animation: float 3.5s ease-in-out infinite;
-}
-
-@keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-13px); }
-}
-
-/* GENERAL SECTIONS */
-main > section {
-  padding: 85px 22px;
-  text-align: center;
-}
-
-#party,
-#gallery,
-#video-gallery {
-  background: var(--cream);
-}
-
-#wish {
-  background: #f7e9e6;
-}
-
-.big {
-  color: var(--green);
-}
-
-.sub {
-  color: #788477;
-}
-
-.row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 22px;
-  margin: 25px auto;
-}
-
-.row .gif {
-  min-width: 65px;
-  min-height: 65px;
-}
-
-.letter {
-  width: min(750px, 100%);
-  margin: 35px auto 0;
-  padding: 30px;
-  border: 1px solid rgba(49, 92, 69, .12);
-  border-radius: 20px;
-  background: rgba(255, 255, 255, .75);
-  box-shadow: var(--shadow);
-}
-
-.letter p {
-  margin: 13px auto;
-}
-
-/* CAKE AND CANDLES */
-.stage {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 20px;
-  min-height: 190px;
-  margin: 25px auto;
-}
-
-.side {
-  width: 85px;
-}
-
-#cake {
-  position: relative;
-  width: 190px;
-  height: 145px;
-}
-
-.cake-base {
-  position: absolute;
-  bottom: 0;
-  left: 10px;
-  width: 170px;
-  height: 85px;
-  border: 3px solid #d99d83;
-  border-radius: 14px 14px 22px 22px;
-  background: linear-gradient(#f7c8b7 0 18%, #fff0df 18% 100%);
-  box-shadow: 0 8px 0 #d99d83;
-}
-
-.cake-base::before {
-  content: "";
-  position: absolute;
-  top: 18px;
-  left: 0;
-  width: 100%;
-  height: 8px;
-  background: #fff8ec;
-}
-
-.candle {
-  position: absolute;
-  z-index: 2;
-  bottom: 84px;
-  width: 9px;
-  height: 39px;
-  border-radius: 4px;
-  background: repeating-linear-gradient(
-    135deg,
-    #fff 0 5px,
-    #d7a95f 5px 9px
+  const photoFiles = Array.from(
+    { length: 17 },
+    (_, index) => `${index + 1}.jpg`
   );
-}
 
-.candle:nth-child(1) { left: 48px; }
-.candle:nth-child(2) { left: 90px; }
-.candle:nth-child(3) { left: 132px; }
+  let currentPhoto = 0;
 
-.flame {
-  position: absolute;
-  top: -14px;
-  left: -2px;
-  width: 13px;
-  height: 17px;
-  border-radius: 50% 50% 50% 0;
-  background: #ffb52e;
-  box-shadow: 0 0 15px #ffb52e;
-  transform: rotate(-45deg);
-  animation: flicker .5s infinite alternate;
-}
+  photoFiles.forEach((file, index) => {
+    const button = document.createElement("button");
+    const image = document.createElement("img");
 
-@keyframes flicker {
-  to { transform: rotate(-40deg) scale(.85); }
-}
+    image.src = file;
+    image.alt = `Birthday memory ${index + 1}`;
+    image.loading = "lazy";
 
-#cake.blown .flame {
-  display: none;
-}
+    image.addEventListener("error", () => {
+      button.remove();
+      console.warn("Photo not found:", file);
+    });
 
-#status {
-  min-height: 28px;
-  color: var(--green);
-  font-weight: 700;
-}
+    button.appendChild(image);
 
-/* GALLERIES */
-.photo-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 16px;
-  width: min(1100px, 100%);
-  margin: 30px auto 0;
-}
+    button.addEventListener("click", () => {
+      currentPhoto = index;
+      showPhoto(currentPhoto);
 
-.photo-grid button {
-  padding: 0;
-  overflow: hidden;
-  border: 5px solid white;
-  border-radius: 15px;
-  background: white;
-  box-shadow: var(--shadow);
-  cursor: pointer;
-  transition: transform .25s ease;
-}
+      if (typeof photoDialog.showModal === "function") {
+        photoDialog.showModal();
+      }
+    });
 
-.photo-grid button:hover {
-  transform: translateY(-5px) rotate(-1deg);
-}
+    photoContainer?.appendChild(button);
+  });
 
-.photo-grid img {
-  display: block;
-  width: 100%;
-  height: 220px;
-  object-fit: cover;
-}
+  function showPhoto(index) {
+    if (!dialogImage || !dialogCaption) return;
 
-.media-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-  gap: 18px;
-  width: min(1100px, 100%);
-  margin: 30px auto 0;
-}
-
-.media-grid video {
-  display: block;
-  width: 100%;
-  border: 5px solid white;
-  border-radius: 15px;
-  background: #222;
-  box-shadow: var(--shadow);
-}
-
-/* QUOTES */
-#quotes {
-  min-height: 420px;
-  background:
-    linear-gradient(rgba(255, 250, 240, .78), rgba(255, 250, 240, .88)),
-    url("images/sunset.svg") center / cover no-repeat;
-}
-
-.quote-card {
-  width: min(750px, 100%);
-  padding: 35px;
-  border: 1px solid rgba(49, 92, 69, .12);
-  border-radius: 22px;
-  background: rgba(255, 255, 255, .8);
-  box-shadow: var(--shadow);
-}
-
-#quote {
-  min-height: 100px;
-  margin: 20px auto;
-  color: var(--green-dark);
-  font-family: "Cormorant Garamond", serif;
-  font-size: clamp(1.8rem, 4vw, 2.7rem);
-}
-
-.quote-buttons {
-  margin-top: 20px;
-}
-
-/* FINALE */
-#finale {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 80px 22px;
-  color: var(--green-dark);
-  text-align: center;
-  background:
-    linear-gradient(rgba(255, 250, 240, .55), rgba(255, 250, 240, .78)),
-    url("images/sunset.svg") center / cover no-repeat;
-}
-
-#finale h2,
-#finale h3 {
-  color: var(--green-dark);
-}
-
-/* REVEAL */
-.reveal {
-  opacity: 0;
-  transform: translateY(20px);
-  transition: opacity .8s ease, transform .8s ease;
-}
-
-.reveal.visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-/* DIALOG */
-dialog {
-  width: min(650px, calc(100% - 30px));
-  max-height: 90vh;
-  padding: 25px;
-  border: 0;
-  border-radius: 18px;
-  color: var(--text);
-  background: var(--cream);
-  box-shadow: 0 20px 70px rgba(0, 0, 0, .3);
-}
-
-dialog::backdrop {
-  background: rgba(20, 30, 22, .7);
-  backdrop-filter: blur(4px);
-}
-
-#box > img {
-  display: block;
-  max-width: 100%;
-  max-height: 65vh;
-  margin: 0 auto;
-  border-radius: 10px;
-  object-fit: contain;
-}
-
-.dialog-close {
-  position: absolute;
-  top: 8px;
-  right: 12px;
-  border: 0;
-  color: var(--green);
-  background: transparent;
-  font-size: 2rem;
-}
-
-.dialog-buttons {
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-}
-
-/* BACK TO TOP */
-#top {
-  position: fixed;
-  z-index: 40;
-  right: 18px;
-  bottom: 18px;
-  display: grid;
-  width: 45px;
-  height: 45px;
-  place-items: center;
-  border-radius: 50%;
-  color: white;
-  background: var(--green);
-  box-shadow: var(--shadow);
-  font-size: 1.4rem;
-  text-decoration: none;
-}
-
-@media (max-width: 600px) {
-  main > section {
-    padding: 65px 16px;
+    currentPhoto = (index + photoFiles.length) % photoFiles.length;
+    dialogImage.src = photoFiles[currentPhoto];
+    dialogCaption.textContent =
+      `Birthday memory ${currentPhoto + 1} of ${photoFiles.length}`;
   }
 
-  #music {
-    top: 10px;
-    right: 10px;
-    padding: 7px 10px;
+  $("#prevq")?.addEventListener("click", () => {});
+  $("#lp")?.addEventListener("click", () => {
+    showPhoto(currentPhoto - 1);
+  });
+
+  $("#ln")?.addEventListener("click", () => {
+    showPhoto(currentPhoto + 1);
+  });
+
+  $("#lx")?.addEventListener("click", () => {
+    photoDialog?.close();
+  });
+
+  photoDialog?.addEventListener("click", (event) => {
+    if (event.target === photoDialog) {
+      photoDialog.close();
+    }
+  });
+
+  // VIDEO GALLERY: 18.mp4 TO 30.mp4
+  const mediaContainer = $("#media");
+  const emptyMessage = $("#empty");
+  let loadedVideos = 0;
+
+  for (let number = 18; number <= 30; number++) {
+    const video = document.createElement("video");
+
+    video.src = `${number}.mp4`;
+    video.controls = true;
+    video.playsInline = true;
+    video.preload = "metadata";
+    video.setAttribute("aria-label", `Birthday video ${number}`);
+
+    video.addEventListener("loadedmetadata", () => {
+      loadedVideos++;
+      if (emptyMessage) emptyMessage.hidden = true;
+    });
+
+    video.addEventListener("error", () => {
+      video.remove();
+      console.warn("Video not found or cannot be loaded:", `${number}.mp4`);
+    });
+
+    // Pause background music while a video plays.
+    let musicWasPlaying = false;
+
+    video.addEventListener("play", () => {
+      if (song && !song.paused) {
+        musicWasPlaying = true;
+        song.pause();
+      }
+    });
+
+    video.addEventListener("pause", resumeMusic);
+    video.addEventListener("ended", resumeMusic);
+
+    function resumeMusic() {
+      if (musicWasPlaying && song) {
+        musicWasPlaying = false;
+        song.play().catch(() => {});
+      }
+    }
+
+    mediaContainer?.appendChild(video);
   }
 
-  #vol {
-    width: 60px;
+  // WISH AND BIRTHDAY CAKE
+  function buildCake() {
+    if (!cake) return;
+
+    cake.innerHTML = `
+      <div class="cake-base"></div>
+      <div class="candle"><span class="flame"></span></div>
+      <div class="candle"><span class="flame"></span></div>
+      <div class="candle"><span class="flame"></span></div>
+    `;
+
+    cake.classList.remove("blown");
   }
 
-  .letter,
-  .quote-card {
-    padding: 22px 17px;
+  buildCake();
+
+  $("#make")?.addEventListener("click", () => {
+    status.textContent = "Your wish is ready! Now blow out the candles. 💗";
+    blowbox.hidden = false;
+    $("#make").hidden = true;
+  });
+
+  function blowCandles() {
+    if (!cake || cake.classList.contains("blown")) return;
+
+    cake.classList.add("blown");
+    status.textContent = "You did it! Your wish is on its way! ✨";
+
+    blowbox.hidden = true;
+    secret.hidden = false;
+
+    celebrate();
   }
 
-  .photo-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
+  $("#blow")?.addEventListener("click", blowCandles);
+
+  // MICROPHONE BLOW DETECTION
+  $("#mic")?.addEventListener("click", async () => {
+    if (!navigator.mediaDevices?.getUserMedia) {
+      status.textContent =
+        "Microphone access is unavailable. Please use the Blow out the candles button.";
+      return;
+    }
+
+    let stream;
+
+    try {
+      status.textContent = "Allow microphone access, then blow into your microphone. 🎤";
+
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+
+      const AudioContextClass =
+        window.AudioContext || window.webkitAudioContext;
+
+      if (!AudioContextClass) {
+        throw new Error("Audio analysis is not supported.");
+      }
+
+      const audioContext = new AudioContextClass();
+      const analyser = audioContext.createAnalyser();
+      const source = audioContext.createMediaStreamSource(stream);
+
+      analyser.fftSize = 512;
+      source.connect(analyser);
+
+      const data = new Uint8Array(analyser.fftSize);
+      let loudCount = 0;
+      let finished = false;
+
+      const startTime = Date.now();
+
+      function listenForBlow() {
+        if (finished) return;
+
+        analyser.getByteTimeDomainData(data);
+
+        let sum = 0;
+
+        for (let i = 0; i < data.length; i++) {
+          const value = (data[i] - 128) / 128;
+          sum += value * value;
+        }
+
+        const volumeLevel = Math.sqrt(sum / data.length);
+
+        if (volumeLevel > 0.12) {
+          loudCount++;
+        } else {
+          loudCount = Math.max(0, loudCount - 1);
+        }
+
+        if (loudCount >= 5) {
+          finished = true;
+          stream.getTracks().forEach(track => track.stop());
+          audioContext.close();
+          blowCandles();
+          return;
+        }
+
+        if (Date.now() - startTime > 12000) {
+          finished = true;
+          stream.getTracks().forEach(track => track.stop());
+          audioContext.close();
+          status.textContent =
+            "Didn't detect a blow? You can press the candle button instead.";
+          return;
+        }
+
+        requestAnimationFrame(listenForBlow);
+      }
+
+      listenForBlow();
+
+    } catch (error) {
+      if (stream) {
+        stream.getTracks().forEach(track => track.stop());
+      }
+
+      console.error(error);
+      status.textContent =
+        "Microphone unavailable. Please use the Blow out the candles button.";
+    }
+  });
+
+  function resetWish() {
+    buildCake();
+
+    if (status) status.textContent = "";
+    if (blowbox) blowbox.hidden = true;
+    if (secret) secret.hidden = true;
+
+    const makeButton = $("#make");
+    if (makeButton) makeButton.hidden = false;
   }
 
-  .photo-grid img {
-    height: 150px;
+  $("#reset")?.addEventListener("click", resetWish);
+
+  // QUOTES
+  const quotes = [
+    "The world is full of beautiful places waiting for you to explore.",
+    "Never stop dreaming, discovering, and believing in yourself.",
+    "Every new year is another chapter in your adventure.",
+    "May your journey always be filled with happiness and wonderful memories.",
+    "Keep exploring. Your best adventures are still ahead."
+  ];
+
+  let quoteIndex = 0;
+  const quoteElement = $("#quote");
+
+  function showQuote() {
+    if (quoteElement) {
+      quoteElement.textContent = `“${quotes[quoteIndex]}”`;
+    }
   }
 
-  .media-grid {
-    grid-template-columns: 1fr;
+  $("#prevq")?.addEventListener("click", () => {
+    quoteIndex = (quoteIndex - 1 + quotes.length) % quotes.length;
+    showQuote();
+  });
+
+  $("#nextq")?.addEventListener("click", () => {
+    quoteIndex = (quoteIndex + 1) % quotes.length;
+    showQuote();
+  });
+
+  showQuote();
+
+  // CONFETTI CELEBRATION
+  const canvas = $("#fx");
+  const context = canvas?.getContext("2d");
+  let particles = [];
+  let animationFrame = null;
+
+  function resizeCanvas() {
+    if (!canvas) return;
+
+    canvas.width = window.innerWidth * devicePixelRatio;
+    canvas.height = window.innerHeight * devicePixelRatio;
+
+    context?.setTransform(
+      devicePixelRatio, 0, 0,
+      devicePixelRatio, 0, 0
+    );
   }
 
-  .stage {
-    gap: 8px;
-  }
+  window.addEventListener("resize", resizeCanvas);
+  resizeCanvas();
 
-  .side {
-    width: 55px;
-  }
-}
+  function celebrate() {
+    if (!canvas || !context) return;
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    scroll-behavior: auto !important;
-    animation-duration: .01ms !important;
-    transition-duration: .01ms !important;
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+
+    particles = Array.from({ length: 120 }, () => ({
+      x: Math.random() * width,
+      y: -20 - Math.random() * height * 0.4,
+      size: 4 + Math.random() * 7,
+      speed: 2 + Math.random() * 4,
+      drift: (Math.random() - 0.5) * 3,
+      rotation: Math.random() * 360,
+      rotationSpeed: (Math.random() - 0.5) * 8,
+      hue: Math.floor(Math.random() * 360)
+    }));
+
+    if (animationFrame) cancelAnimationFrame(animationFrame);
+
+    function draw() {
+      context.clearRect(0, 0, width, height);
+
+      particles.forEach((particle) => {
+        particle.x += particle.drift;
+        particle.y += particle.speed;
+        particle.rotation += particle.rotationSpeed;
+
+        context.save();
+        context.translate(particle.x, particle.y);
+        context.rotate(particle.rotation * Math.PI / 180);
+        context.fillStyle = `hsl(${particle.hue}, 75%, 65%)`;
+        context.fillRect(
+          -particle.size / 2,
+          -particle.size / 2,
+          particle.size,
+          particle.size * 1.5
+        );
+        context.restore();
+      });
+
+      particles = particles.filter(particle => particle.y < height + 30);
+
+      if (particles.length > 0) {
+        animationFrame = requestAnimationFrame(draw);
+      } else {
+        context.clearRect(0, 0, width, height);
+        animationFrame = null;
+      }
+    }
+
+    draw();
   }
-}
+});
