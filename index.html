@@ -20,7 +20,9 @@
   </div>
 
   <noscript>
-    <style>#loader { display: none; }</style>
+    <style>
+      #loader { display: none; }
+    </style>
   </noscript>
 
   <canvas id="fx" aria-hidden="true"></canvas>
@@ -31,10 +33,11 @@
   </div>
 
   <audio id="song" loop preload="auto">
-    <source src="music.mp3" type="audio/mpeg">
+    <source src="music.mp3">
+    <source src="audio/music.wav">
   </audio>
 
-  <!-- HOME -->
+  <!-- HOME SECTION -->
   <section id="home" class="full scene">
     <h1>An adventure is about to begin...</h1>
     <p>Today is all about celebrating YOU! 💚</p>
@@ -51,8 +54,9 @@
 
   <main>
 
-    <!-- BIRTHDAY -->
+    <!-- BIRTHDAY SECTION -->
     <section id="party">
+
       <h2 class="big">Happy Birthday!</h2>
 
       <p class="sub">
@@ -68,16 +72,20 @@
 
       <div class="letter reveal">
         <p>Happy birthday!</p>
+
         <p>
           I hope this year is good to you, with good health, more trips and plenty of new trails.
           When things get tough, I hope you remember how far you've already come.
         </p>
+
         <p>Enjoy your day. You deserve it.</p>
       </div>
+
     </section>
 
-    <!-- WISH -->
+    <!-- WISH SECTION -->
     <section id="wish">
+
       <h2>Before we continue, there's something special you need to do...</h2>
 
       <p>Close your eyes, take a deep breath, and make a wish. 💫</p>
@@ -100,6 +108,7 @@
       </div>
 
       <div id="secret" class="letter" hidden>
+
         <h3>Your wish is now between you and the universe. ✨</h3>
 
         <p>May all the wishes you made today find their way to you.</p>
@@ -114,11 +123,13 @@
         <p><b>HAPPY BIRTHDAY! 💗</b></p>
 
         <button id="next" class="btn">Continue the adventure</button>
+
       </div>
 
       <p>
         <button id="reset" class="btn alt small">↺ Relight candles</button>
       </p>
+
     </section>
 
     <!-- PHOTO GALLERY -->
@@ -130,25 +141,29 @@
       <div id="photos"></div>
     </section>
 
-    <!-- VIDEO GALLERY -->
+    <!-- VIDEO AND ALBUM GALLERY -->
     <section id="video-gallery">
-      <h2>Our Beautiful Memories</h2>
+      <h2>Gallery</h2>
 
       <p id="empty">Your photos and videos will appear here.</p>
 
       <div id="media"></div>
     </section>
 
-    <!-- QUOTES -->
+    <!-- QUOTES SECTION -->
     <section id="quotes" class="scene">
+
       <blockquote id="quote" aria-live="polite"></blockquote>
 
       <button id="prevq" class="btn alt small">Previous</button>
+
       <button id="nextq" class="btn alt small">Next quote</button>
+
     </section>
 
-    <!-- FINALE -->
+    <!-- FINAL BIRTHDAY SECTION -->
     <section id="finale" class="full">
+
       <h2>Another year, another adventure.</h2>
 
       <p class="reveal">
@@ -165,15 +180,21 @@
       <h2 class="big reveal">Happy Birthday! 💚</h2>
 
       <div class="row">
+
         <div class="Explorer gif" data-gif="excited Explorer"></div>
+
         <span class="gif float" data-gif="hearts"></span>
+
         <span class="gif float" data-gif="balloons"></span>
+
         <span class="gif float" data-gif="Confetti">🎊</span>
+
       </div>
 
       <button id="replay" class="btn">
         Replay your birthday surprise
       </button>
+
     </section>
 
   </main>
@@ -191,7 +212,7 @@
     <button id="ln">Next ›</button>
   </dialog>
 
-  <!-- ALBUM VIEWER -->
+  <!-- ALBUM PHOTO VIEWER -->
   <dialog id="view">
     <img alt="Album photo">
     <br>
